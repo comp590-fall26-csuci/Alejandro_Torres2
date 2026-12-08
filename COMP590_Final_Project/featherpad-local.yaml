@@ -1,0 +1,40 @@
+---
+- name: Build and test FeatherPad locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  module_defaults:
+    ansible.builtin.command:
+      chdir: "{{ playbook_dir }}"
+
+  tasks:
+    - name: Install dependencies
+      become: true
+      ansible.builtin.apt:
+        name:
+          - build-essential
+          - cmake
+          - dbus-daemon
+          - libhunspell-dev
+          - libsodium-dev
+          - libx11-dev
+          - libxext-dev
+          - pkg-config
+          - qt6-base-dev
+          - qt6-base-dev-tools
+          - qt6-svg-dev
+          - xauth
+          - xvfb
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Configure FeatherPad
+      ansible.builtin.command: cmake -S . -B build/ansible
+
+    - name: Build FeatherPad
+      ansible.builtin.command: cmake --build build/ansible --parallel 1
+
+    - name: Open FeatherPad on the desktop
+      ansible.builtin.command: dbus-run-session -- ./build/ansible/featherpad/featherpad
+      changed_when: false
+      tags: [never, launch]

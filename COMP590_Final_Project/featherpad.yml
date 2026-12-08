@@ -1,0 +1,23 @@
+xname: FeatherPad CI
+
+on:
+  push:
+    branches:
+     - master
+  pull_request:
+     branches:
+     - master
+
+jobs:
+  build-and-test:
+    runs-on: debian-lab
+
+    steps:
+     - name: Check out source code
+       uses: actions/checkout@v4
+
+     - name: Build FeatherPad Docker image
+       run: docker build -t featherpad-ci .
+
+     - name: Run FeatherPad container test
+       run: docker run --rm featherpad-ci
